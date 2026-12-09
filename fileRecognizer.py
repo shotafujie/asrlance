@@ -699,6 +699,26 @@ MODEL_INFO = {
         "name": "Cohere Transcribe (cohere-transcribe-03-2026)",
         "alias": "cohere",
         "display_name": "cohere-transcribe-03-2026（Cohere Labs, 2B, Fast-Conformer, 14言語, OpenASR SOTA）"
+     },
+    "cohere2": {
+        "name": "Cohere Transcribe 2 (cohere-transcribe-2.0, verbatim)",
+        "alias": "cohere2",
+        "display_name": "cohere-transcribe-2.0（Cohere Labs, 2B, 14言語, transcript_mode=verbatim, batch_benchmark.py のみ）"
+    },
+    "cohere2-clean": {
+        "name": "Cohere Transcribe 2 (cohere-transcribe-2.0, clean)",
+        "alias": "cohere2-clean",
+        "display_name": "cohere-transcribe-2.0（Cohere Labs, 2B, 14言語, transcript_mode=clean, batch_benchmark.py のみ）"
+    },
+    "cohere2nano": {
+        "name": "Cohere Transcribe 2 (cohere-transcribe-2.0-nano, verbatim)",
+        "alias": "cohere2nano",
+        "display_name": "cohere-transcribe-2.0-nano（Cohere Labs, 450M, 14言語, transcript_mode=verbatim, batch_benchmark.py のみ）"
+    },
+    "cohere2nano-clean": {
+        "name": "Cohere Transcribe 2 (cohere-transcribe-2.0-nano, clean)",
+        "alias": "cohere2nano-clean",
+        "display_name": "cohere-transcribe-2.0-nano（Cohere Labs, 450M, 14言語, transcript_mode=clean, batch_benchmark.py のみ）"
     }
 }
 

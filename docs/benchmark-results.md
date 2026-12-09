@@ -2,6 +2,8 @@ Nemotronの追加4構成比較は[専用レポート](nemotron-evaluation.md)を
 
 # ベンチマーク実績（詳細）
 
+Cohere Transcribe 2 / 2 Nano（2026-12）の50文の結果は[こちら](cohere-transcribe-2-evaluation-20261210.md)（2B が平均 CER 6.41% で最良、Nano は 8.92%）。
+
 > README には最新の50文の要約のみ掲載。ここに20文・30文・50文の全表とモデル別の検証メモを置く。
 
 ## 自声 20文での検証結果（2026-04）
