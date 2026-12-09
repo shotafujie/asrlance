@@ -6,7 +6,9 @@ batch_benchmark.py - 複数音声ファイルに対して1モデルを1回だけ
     python batch_benchmark.py <モデルエイリアス> <音声ディレクトリ> [出力CSVパス]
 
 音声ディレクトリには <stem>.wav と同名の <stem>.txt（正解テキスト）が対で存在する想定。
-モデルエイリアス: mlx, kotoba, nue, qwen, qwen17b, granite, gemma, cohere, nemotron-stock, nemotron-mlx8
+モデルエイリアス: mlx, kotoba, nue, qwen, qwen17b, granite, gemma, cohere, nemotron-stock, nemotron-mlx8,
+    cohere2, cohere2-clean, cohere2nano, cohere2nano-clean,
+    cohere2-mlx-{bf16,8bit,6bit}, cohere2nano-mlx-{bf16,8bit,6bit}
 """
 
 import csv
@@ -267,6 +269,72 @@ def build_nemotron_runner(alias):
     return Runner(alias)
 
 
+# Cohere Transcribe 2 (2026-12) は transformers main の汎用 API で動かす。
+# Python 3.11+ と transformers main が必要なので専用 venv (~/cohere2-venv) で実行する。
+# transcript_mode: verbatim(既定, フィラーを残す) / clean(フィラーを除く, 口述向け)
+COHERE2_CONFIGS = {
+    "cohere2": ("CohereLabs/cohere-transcribe-2.0", "verbatim"),
+    "cohere2-clean": ("CohereLabs/cohere-transcribe-2.0", "clean"),
+    "cohere2nano": ("CohereLabs/cohere-transcribe-2.0-nano", "verbatim"),
+    "cohere2nano-clean": ("CohereLabs/cohere-transcribe-2.0-nano", "clean"),
+}
+
+
+def build_cohere2_runner(model_id: str, transcript_mode: str) -> Callable[[str], str]:
+    import soundfile as sf
+    import torch
+    from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor
+
+    if torch.cuda.is_available():
+        device, dtype = "cuda", torch.bfloat16
+    elif torch.backends.mps.is_available():
+        device, dtype = "mps", torch.float16
+    else:
+        device, dtype = "cpu", torch.float32
+
+    print(f"[cohere2] loading {model_id} mode={transcript_mode} device={device} dtype={dtype}")
+    processor = AutoProcessor.from_pretrained(model_id)
+    model = AutoModelForSpeechSeq2Seq.from_pretrained(model_id, dtype=dtype).to(device)
+    model.eval()
+
+    def _run(audio_path: str) -> str:
+        data, sr = sf.read(audio_path, dtype="float32")
+        if getattr(data, "ndim", 1) > 1:
+            data = data.mean(axis=1)
+        assert sr == 16000, f"16kHz 前提: {audio_path} は {sr}Hz"
+        inputs = processor.apply_transcription_request(
+            data, language="ja", transcript_mode=transcript_mode
+        ).to(device, dtype=dtype)
+        with torch.no_grad():
+            outputs = model.generate(**inputs, max_new_tokens=256)
+        return processor.decode(
+            outputs, skip_special_tokens=True, audio_chunk_index=inputs["audio_chunk_index"]
+        )[0].strip()
+
+    return _run
+
+
+# Cohere Transcribe 2 の MLX 版（mlx-audio>=0.6.10 の cohere_asr_v2）。専用 venv (~/cohere2-mlx-venv)。
+COHERE2_MLX_CONFIGS = {
+    f"{name}-mlx-{q}": f"mlx-community/{repo}-{q}"
+    for name, repo in [("cohere2", "cohere-transcribe-2.0"), ("cohere2nano", "cohere-transcribe-2.0-nano")]
+    for q in ["bf16", "8bit", "6bit"]
+}
+
+
+def build_cohere2_mlx_runner(repo_id: str) -> Callable[[str], str]:
+    from mlx_audio.stt import load
+
+    print(f"[cohere2-mlx] loading {repo_id}")
+    model = load(repo_id)
+
+    def _run(audio_path: str) -> str:
+        result = model.generate(audio_path, language="ja", transcript_mode="verbatim")
+        return result.text.strip()
+
+    return _run
+
+
 RUNNERS = {
     "nemotron-stock": lambda: build_nemotron_runner("nemotron-stock"),
     "nemotron-mlx8": lambda: build_nemotron_runner("nemotron-mlx8"),
@@ -278,6 +346,14 @@ RUNNERS = {
     "granite": build_granite_runner,
     "gemma": build_gemma_runner,
     "cohere": build_cohere_runner,
+    **{
+        alias: (lambda m=m, t=t: build_cohere2_runner(m, t))
+        for alias, (m, t) in COHERE2_CONFIGS.items()
+    },
+    **{
+        alias: (lambda r=r: build_cohere2_mlx_runner(r))
+        for alias, r in COHERE2_MLX_CONFIGS.items()
+    },
 }
 
 

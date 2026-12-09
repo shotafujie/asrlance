@@ -2,6 +2,26 @@
 
 複数の音声認識（ASR）モデルを、同じ音声・同じ指標で比較するベンチマークツールです。音声と正解テキストを入力に、文字誤り率（CER）・処理時間・CPU 使用率を計測します。対象は音声認識モデルを選定・評価する開発者・研究者です。
 
+## Cohere Transcribe 2 / 2 Nano（2026-12-10）
+
+2026-12-07 公開の Cohere Transcribe 2（2B）と 2 Nano（450M）を、以前の本人音声50文（下の「Nemotron追加比較」「以前の8モデル比較」と同じ50文・同じ CER）で測りました。
+
+| 構成 | 平均 CER | 中央値 | 完全一致 | 平均推論/文 | ピークメモリ |
+|---|---:|---:|---:|---:|---:|
+| **Cohere Transcribe 2 MLX 8bit** | **6.27%** | 3.94% | 16/50 | **0.114s** | 5.4GB |
+| Cohere Transcribe 2（transformers MPS） | 6.41% | 3.94% | 16/50 | 0.280s | 6.6GB |
+| Cohere Transcribe 2 Nano MLX 8bit | 8.27% | 6.12% | 10/50 | 0.050s | 2.4GB |
+| 参考: Nemotron MLX8（2026-10-29） | 6.52% | — | — | 0.498s | 33.08GiB* |
+| 参考: Qwen3-ASR 1.7B（2026-10） | 8.67% | 7.41% | 11/50 | 1.64s | — |
+| 参考: 旧 Cohere Transcribe 03-2026（今回再測定、以前と同値） | 10.27% | 7.29% | 6/50 | 0.41s | — |
+
+- 2B は50文で最小の CER。Nemotron MLX8 とほぼ同じ精度で、約4.4倍速い（計測スクリプトが異なるので倍率は目安）。*Nemotron は MLX allocator peak で、他は process の peak footprint。
+- 速さの主因は、パラメータの92%が1回だけ動くエンコーダにあり、1トークンごとに動くデコーダが約1.5億パラメータと小さいこと。
+- 固有の語彙はプロンプトでは渡せないが、デコード時に登録語のトークン列へ加点する方式は、無関係な文を変えずに固有名詞を直せた（上限側の小規模実験）。
+- 100発話セットでは未測定。
+
+[MLX 量子化別の表・速さの分析・単語登録の実験・再現手順](docs/cohere-transcribe-2-evaluation-20261210.md)
+
 ## 最新の比較：100発話・10構成（2026-10-31）
 
 以前の本人音声50件＋既存Koepus test22件＋今回選んだ確認済み28件、計100件・651.703秒を全10構成で再測定しました。追加分は3セッションの一部で、全録音を投入していません。音声・正解文は非公開です。
@@ -117,6 +137,8 @@ HF_HUB_DISABLE_XET=1 python batch_benchmark.py qwen17b my_voice_50 my_voice_50/r
 | `qwen17b` | Qwen3-ASR 1.7B | Qwen3-ASR の 1.7B 版。0.6B と同一インターフェース (`qwen-asr` パッケージ) |
 | `granite` | IBM granite-4.0-1b-speech | IBM の多言語 ASR (1B, 日本語含む6言語, OpenASR leaderboard 平均 WER 5.52) |
 | `gemma` | Gemma 4 E2B (audio) | Google のネイティブ音声入力マルチモーダル LLM (E2B = effective 2B)。**Google 公式の transformers 実装**で実行（transformers>=5.1 必須・専用 venv）|
+| `cohere2` / `cohere2nano`（`-clean`） | Cohere Transcribe 2 / 2 Nano | transformers main（Python 3.11+、専用 venv）で実行。`-clean` は transcript_mode=clean |
+| `cohere2-mlx-{bf16,8bit,6bit}` / `cohere2nano-mlx-{bf16,8bit,6bit}` | Cohere Transcribe 2 / 2 Nano（MLX） | mlx-audio 0.6.10（専用 venv）で mlx-community の変換済みモデルを実行 |
 | `cohere` | Cohere Transcribe (cohere-transcribe-03-2026) | Cohere Labs の専用 ASR (2B, Fast-Conformer encoder-decoder, Apache 2.0, 14言語)。OpenASR(英語) 平均 WER 5.42 で公開当時 SOTA。**transformers 公式実装**で実行（transformers>=5.4 必須・専用 venv、gated 要 HF 認証）|
 
 ## 評価指標
