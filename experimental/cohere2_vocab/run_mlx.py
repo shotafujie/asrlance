@@ -35,7 +35,7 @@ DISTRACTORS = ["Kubernetes", "TypeScript", "Docker", "Obsidian", "VoiceType", "N
                "Terraform", "AWS", "Gemini", "Copilot", "Linear", "Jira", "Markdown", "YAML",
                "macOS", "Raycast", "Homebrew", "Vercel", "Next.js", "React", "Tailwind",
                "LangChain", "Hugging Face", "Ollama", "llama.cpp", "MLX", "PyTorch",
-               "CUDA", "WebGPU", "Zoom", "Discord", "藤江"]
+               "CUDA", "WebGPU", "Zoom", "Discord", "Perplexity"]
 TARGET_FILES = {"asrlance_0004", "asrlance_0005", "asrlance_0006", "asrlance_0009",
                 "asrlance_0010", "asrlance_0017", "utt_025"}
 
