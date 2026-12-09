@@ -719,6 +719,36 @@ MODEL_INFO = {
         "name": "Cohere Transcribe 2 (cohere-transcribe-2.0-nano, clean)",
         "alias": "cohere2nano-clean",
         "display_name": "cohere-transcribe-2.0-nano（Cohere Labs, 450M, 14言語, transcript_mode=clean, batch_benchmark.py のみ）"
+    },
+    "cohere2-mlx-bf16": {
+        "name": "Cohere Transcribe 2 MLX (mlx-community/cohere-transcribe-2.0-bf16)",
+        "alias": "cohere2-mlx-bf16",
+        "display_name": "cohere-transcribe-2.0 MLX bf16（mlx-audio, batch_benchmark.py のみ）"
+    },
+    "cohere2-mlx-8bit": {
+        "name": "Cohere Transcribe 2 MLX (mlx-community/cohere-transcribe-2.0-8bit)",
+        "alias": "cohere2-mlx-8bit",
+        "display_name": "cohere-transcribe-2.0 MLX 8bit（mlx-audio, batch_benchmark.py のみ）"
+    },
+    "cohere2-mlx-6bit": {
+        "name": "Cohere Transcribe 2 MLX (mlx-community/cohere-transcribe-2.0-6bit)",
+        "alias": "cohere2-mlx-6bit",
+        "display_name": "cohere-transcribe-2.0 MLX 6bit（mlx-audio, batch_benchmark.py のみ）"
+    },
+    "cohere2nano-mlx-bf16": {
+        "name": "Cohere Transcribe 2 MLX (mlx-community/cohere-transcribe-2.0-nano-bf16)",
+        "alias": "cohere2nano-mlx-bf16",
+        "display_name": "cohere-transcribe-2.0-nano MLX bf16（mlx-audio, batch_benchmark.py のみ）"
+    },
+    "cohere2nano-mlx-8bit": {
+        "name": "Cohere Transcribe 2 MLX (mlx-community/cohere-transcribe-2.0-nano-8bit)",
+        "alias": "cohere2nano-mlx-8bit",
+        "display_name": "cohere-transcribe-2.0-nano MLX 8bit（mlx-audio, batch_benchmark.py のみ）"
+    },
+    "cohere2nano-mlx-6bit": {
+        "name": "Cohere Transcribe 2 MLX (mlx-community/cohere-transcribe-2.0-nano-6bit)",
+        "alias": "cohere2nano-mlx-6bit",
+        "display_name": "cohere-transcribe-2.0-nano MLX 6bit（mlx-audio, batch_benchmark.py のみ）"
     }
 }
 
